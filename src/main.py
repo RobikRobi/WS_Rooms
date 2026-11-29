@@ -1,9 +1,16 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from src.router import app as chats_app
 from src.db import create_db
 
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await create_db()
+    yield
+
+app = FastAPI(lifespan=lifespan)
 app.include_router(chats_app)
 
 @app.get("/")
